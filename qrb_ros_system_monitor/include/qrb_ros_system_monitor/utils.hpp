@@ -5,14 +5,20 @@
 #define QRB_ROS_SYSTEM_MONITOR__UTILS_HPP_
 
 #include <array>
+#include <cstdio>
 #include <memory>
 #include <string>
+
+struct PipeCloser
+{
+  void operator()(FILE * fp) const { pclose(fp); }
+};
 
 std::string exec_command(const std::string & cmd)
 {
   std::array<char, 128> buffer;
   std::string result;
-  std::unique_ptr<FILE, decltype(&pclose)> pipe(popen(cmd.c_str(), "r"), pclose);
+  std::unique_ptr<FILE, PipeCloser> pipe(popen(cmd.c_str(), "r"));
   if (!pipe) {
     return "";
   }
